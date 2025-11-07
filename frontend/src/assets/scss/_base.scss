@@ -1,0 +1,35 @@
+@use 'variables';
+@use 'mixins';
+
+textarea {
+    display: block;
+    width: 100%;
+    padding: 0.5rem 0.75rem;
+    font-size: 1rem;
+    line-height: 1.5;
+    color: var(--foreground);
+    background-color: var(--background);
+    background-clip: padding-box;
+    border: 1px solid var(--border);
+    appearance: none;
+    border-radius: var(--radius);
+    transition:
+        border-color 0.15s ease-in-out,
+        box-shadow 0.15s ease-in-out;
+
+    &:focus {
+        border-color: var(--primary);
+        outline: 0;
+        box-shadow: 0 0 0 0.25rem oklch(from var(--primary) l c h / 0.25);
+    }
+
+    &::placeholder {
+        color: var(--muted-foreground);
+        opacity: 1;
+    }
+
+    &:disabled {
+        background-color: var(--muted);
+        opacity: 0.75;
+    }
+}

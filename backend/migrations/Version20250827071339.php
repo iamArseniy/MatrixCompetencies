@@ -1,0 +1,35 @@
+<?php
+
+declare(strict_types=1);
+
+namespace DoctrineMigrations;
+
+use Doctrine\DBAL\Schema\Schema;
+use Doctrine\Migrations\AbstractMigration;
+
+/**
+ * Auto-generated Migration: Please modify to your needs!
+ */
+final class Version20250827071339 extends AbstractMigration
+{
+    public function getDescription(): string
+    {
+        return '';
+    }
+
+    public function up(Schema $schema): void
+    {
+        // this up() migration is auto-generated, please modify it to your needs
+        $this->addSql('CREATE TABLE answer_option (id SERIAL NOT NULL, test_question_id INT DEFAULT NULL, text TEXT NOT NULL, is_correct BOOLEAN NOT NULL, PRIMARY KEY(id))');
+        $this->addSql('CREATE INDEX IDX_A87F3A1741594D01 ON answer_option (test_question_id)');
+        $this->addSql('ALTER TABLE answer_option ADD CONSTRAINT FK_A87F3A1741594D01 FOREIGN KEY (test_question_id) REFERENCES test_question (id) NOT DEFERRABLE INITIALLY IMMEDIATE');
+    }
+
+    public function down(Schema $schema): void
+    {
+        // this down() migration is auto-generated, please modify it to your needs
+        $this->addSql('CREATE SCHEMA public');
+        $this->addSql('ALTER TABLE answer_option DROP CONSTRAINT FK_A87F3A1741594D01');
+        $this->addSql('DROP TABLE answer_option');
+    }
+}

@@ -1,0 +1,78 @@
+@use 'sass:math';
+@use 'sass:meta';
+@use 'sass:list';
+@use 'sass:map';
+@use 'variables';
+
+// ===== 1. Миксин для центрирования (Flexbox) =====
+@mixin flex-center($direction: row) {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-direction: $direction;
+}
+
+// Миксин для выравнивания radio и checkbox
+@mixin flex-center-x {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+// ===== 2. Миксин для адаптации =====
+@mixin responsive($breakpoint) {
+    @media (max-width: $breakpoint) {
+        @content;
+    }
+}
+
+// ===== 3. Миксин для стилей шрифта =====
+@mixin apply-font($family, $weight, $size) {
+    font-family: $family;
+    font-weight: $weight;
+    font-size: rem($size);
+}
+
+// ===== 4. Миксин для обрезки текста =====
+@mixin truncate-text {
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+}
+
+// ===== 5. Функция для конвертации в REM (Исправленная) =====
+@function rem($pixels) {
+    // Проверяем, что на вход подается число в пикселях (px)
+    @if meta.type-of($pixels) != 'number' or math.unit($pixels) != 'px' {
+        @error "Функция rem() принимает только значения в пикселях (px). Получено: #{$pixels}.";
+    }
+    // Используем базовый размер шрифта из переменных
+    $base-font-size: variables.$font-size-base;
+    // Вычисляем и возвращаем значение в rem
+    @return math.div($pixels, $base-font-size) * 1rem;
+}
+
+// ===== 6. Функция для управления Z-индексами =====
+@function z($layer) {
+    @if not map.has-key(variables.$z-layers, $layer) {
+        @error "Слой '#{$layer}' не найден в карте $z-layers. Проверьте _variables.scss.";
+    }
+    @return map.get(variables.$z-layers, $layer);
+}
+
+// ===== 7. Состояния (hover/focus) =====
+@mixin on-event {
+    &:hover,
+    &:focus-visible {
+        @content;
+    }
+}
+
+// ===== 8. Модальные изображения =====
+@mixin modal-image {
+    display: block;
+    max-height: 90vh;
+    max-width: 90vw;
+    object-fit: contain;
+    border-radius: rem(12px);
+}

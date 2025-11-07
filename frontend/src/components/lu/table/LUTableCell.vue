@@ -1,0 +1,23 @@
+<template>
+    <TableCell
+        :class="
+            cn(
+                'p-2 align-middle whitespace-nowrap [&:has([role=checkbox])]:pr-0 [&>[role=checkbox]]:translate-y-[2px]',
+                props.class
+            )
+        "
+    >
+        <slot />
+    </TableCell>
+</template>
+
+<script setup lang="ts">
+import type { HTMLAttributes } from 'vue';
+
+import { TableCell } from '@/components/ui/table';
+import { cn } from '@/lib/utils.ts';
+
+const props = defineProps<{
+    class?: HTMLAttributes['class'];
+}>();
+</script>

@@ -1,0 +1,40 @@
+stages:
+    - build
+    - deploy
+
+variables:
+    PATH_TO_ROOT_BACKEND_DIRECTORY: "/var/www/levelup-backend-dev"
+
+workflow:
+    rules:
+        - if: '$CI_COMMIT_BRANCH == "main" && $CI_PIPELINE_SOURCE == "push"'
+          variables:
+              PATH_TO_ROOT_BACKEND_DIRECTORY: "/var/www/levelup-backend"
+        - if: '$CI_COMMIT_BRANCH == "dev" && $CI_PIPELINE_SOURCE == "push"'
+          variables:
+              PATH_TO_ROOT_BACKEND_DIRECTORY: "/var/www/levelup-backend-dev"
+        - when: never
+
+build_backend:
+    stage: build
+    script:
+        - echo $PATH_TO_ROOT_BACKEND_DIRECTORY
+        - cd backend
+        - echo "$ENV_LOCAL_CONTENT" > .env.local
+        - composer install
+        - php ./bin/console doctrine:migrations:migrate --no-interaction
+        - php bin/console lexik:jwt:generate-keypair --skip-if-exists
+
+deploy_backend:
+    stage: deploy
+    needs: [ "build_backend" ]
+    variables:
+        GIT_STRATEGY: none
+    script:
+        - pwd
+        - echo $PATH_TO_ROOT_BACKEND_DIRECTORY
+        - mkdir -p $PATH_TO_ROOT_BACKEND_DIRECTORY
+        - rsync -avz --delete --exclude=vendor/ --exclude=var/ --exclude=.git/ $CI_PROJECT_DIR/backend/ $PATH_TO_ROOT_BACKEND_DIRECTORY
+        - mkdir -p $PATH_TO_ROOT_BACKEND_DIRECTORY/config/jwt
+        - echo "$JWT_PRIVATE_KEY_BASE64" | base64 -d > $PATH_TO_ROOT_BACKEND_DIRECTORY/config/jwt/private.pem
+        - echo "$JWT_PUBLIC_KEY_BASE64" | base64 -d > $PATH_TO_ROOT_BACKEND_DIRECTORY/config/jwt/public.pem

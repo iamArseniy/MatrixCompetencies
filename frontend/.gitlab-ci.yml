@@ -1,0 +1,36 @@
+stages:
+  - build
+  - deploy
+
+variables:
+  PATH_TO_ROOT_DIRECTORY: "/var/www/levelup-dev"
+
+workflow:
+  rules:
+    - if: '$CI_COMMIT_BRANCH == "main" && $CI_PIPELINE_SOURCE == "push"'
+      variables:
+        PATH_TO_ROOT_DIRECTORY: "/var/www/levelup"
+    - if: '$CI_COMMIT_BRANCH == "dev" && $CI_PIPELINE_SOURCE == "push"'
+      variables:
+        PATH_TO_ROOT_DIRECTORY: "/var/www/levelup-dev"
+    - when: never
+
+build_frontend:
+  stage: build
+  script:
+    - cd frontend
+    - yarn install --frozen-lockfile
+    - yarn build
+  artifacts:
+    paths:
+      - public/
+
+deploy_frontend:
+  stage: deploy
+  needs: ["build_frontend"]
+  variables:
+    GIT_STRATEGY: none
+  script:
+    - mkdir -p "$PATH_TO_ROOT_DIRECTORY"
+    - rm -rf "$PATH_TO_ROOT_DIRECTORY"/*
+    - rsync -avz --delete public/ "$PATH_TO_ROOT_DIRECTORY/public/"
